@@ -200,7 +200,7 @@ nav.tabs a[aria-current=page] svg{color:var(--gold)}
   </div>
   <h2>À ne pas oublier</h2>
   <div class="card red"><ul class="dots" id="rap1"></ul></div>
-  <p class="src">Préparé d'après la liste de Lise « Organisation Noël 2026 », le groupe WhatsApp « Noël 2026 » et le livret d'accueil des Gîtes de Tapies.</p>
+  <p class="src">Version du 19/12, 16 h · Préparé d'après la liste de Lise « Organisation Noël 2026 », le groupe WhatsApp « Noël 2026 » et le livret d'accueil des Gîtes de Tapies.</p>
  </div>
 </section>
 
@@ -711,7 +711,8 @@ const gro=new ResizeObserver(drawG);gro.observe($("garland"));
  const go=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;$("instb").hidden=true;$("instb2").hidden=true};
  $("instb").addEventListener("click",go);$("instb2").addEventListener("click",go);
  addEventListener("appinstalled",()=>{$("inst").hidden=true});
- if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;location.reload()})}
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
 }
 countdown();route();renderItems();renderPeople();renderPlaces();mode();
 
