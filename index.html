@@ -369,7 +369,7 @@ nav.tabs a[aria-current=page] svg{color:var(--gold)}
      <path d="M30 54 L22 30 L12 26 M22 30 L20 16 M50 54 L58 30 L68 26 M58 30 L60 16" stroke="#5a3418" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="18" cy="64" rx="7" ry="4" fill="#7a4a2a" transform="rotate(-25 18 64)"/><ellipse cx="62" cy="64" rx="7" ry="4" fill="#7a4a2a" transform="rotate(25 62 64)"/><ellipse cx="40" cy="74" rx="20" ry="22" fill="#7a4a2a"/>
     </g></g>
    </g>
-   <g class="puff" id="puff"><circle cx="180" cy="196" r="14" fill="#9ccc65"/><circle cx="166" cy="206" r="11" fill="#aed581"/><circle cx="195" cy="207" r="12" fill="#8bc34a"/><circle cx="180" cy="214" r="10" fill="#c5e1a5"/><text x="180" y="236" text-anchor="middle" font-size="16" font-weight="700" fill="#f2b632" font-family="Georgia,serif">prout !</text></g>
+   <g transform="translate(-140,0)"><g class="puff" id="puff0"><circle cx="180" cy="196" r="14" fill="#9ccc65"/><circle cx="166" cy="206" r="11" fill="#aed581"/><circle cx="195" cy="207" r="12" fill="#8bc34a"/><circle cx="180" cy="214" r="10" fill="#c5e1a5"/><text x="180" y="236" text-anchor="middle" font-size="16" font-weight="700" fill="#f2b632" font-family="Georgia,serif">prout !</text></g></g><g><g class="puff" id="puff1"><circle cx="180" cy="196" r="14" fill="#9ccc65"/><circle cx="166" cy="206" r="11" fill="#aed581"/><circle cx="195" cy="207" r="12" fill="#8bc34a"/><circle cx="180" cy="214" r="10" fill="#c5e1a5"/><text x="180" y="236" text-anchor="middle" font-size="16" font-weight="700" fill="#f2b632" font-family="Georgia,serif">prout !</text></g></g><g transform="translate(140,0)"><g class="puff" id="puff2"><circle cx="180" cy="196" r="14" fill="#9ccc65"/><circle cx="166" cy="206" r="11" fill="#aed581"/><circle cx="195" cy="207" r="12" fill="#8bc34a"/><circle cx="180" cy="214" r="10" fill="#c5e1a5"/><text x="180" y="236" text-anchor="middle" font-size="16" font-weight="700" fill="#f2b632" font-family="Georgia,serif">prout !</text></g></g>
    <g transform="translate(80,0)">
    <g class="fr"><g class="twk">
     <g class="armw"><path d="M64 100 L34 70" stroke="#d7263d" stroke-width="13" stroke-linecap="round"/><circle cx="32" cy="66" r="8" fill="#fff"/></g>
@@ -396,6 +396,7 @@ nav.tabs a[aria-current=page] svg{color:var(--gold)}
     <path d="M74 54 Q96 4 132 34 L126 54Z" fill="#d7263d"/><circle cx="134" cy="34" r="8" fill="#fff"/><rect x="72" y="48" width="58" height="10" rx="5" fill="#fff"/>
    </g></g>
   </g>
+  <g id="snow" aria-hidden="true"></g>
   </svg>
   <div class="reveal"><h2>T'as rêvé !</h2><p>Joyeux Noël</p></div>
   <div class="row2"><button class="btn rd" id="again" type="button">Revoir</button><button class="btn" id="mute" type="button">Couper la musique</button><a class="btn" href="#accueil">Retour à l'appli</a></div>
@@ -558,14 +559,19 @@ let nb=null;
 function jingle(t){if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.25,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}const b=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();b.buffer=nb;h.type="highpass";h.frequency.value=6500;g.gain.value=.35;b.connect(h);h.connect(g);g.connect(ac.destination);b.start(t)}
 function song(){if(!ac||!mOn)return;const t0=ac.currentTime+.06,e=.19;sT0=t0;let k=0;MEL.forEach(([n,d])=>{const t=t0+k*e;tone(NF[n],t,Math.max(d*e*.95,.12),"triangle",.28);tone(NF[n]*2,t,.14,"sine",.06);k+=d});for(let b=0;b<k;b+=2){tone(b%4<2?130.81:196,t0+b*e,e*1.7,"sine",.2);jingle(t0+b*e+e)}mt=setTimeout(song,k*e*1000)}
 function startMusic(){ensureAC();if(!ac||!mOn)return;clearTimeout(mt);song()}
-function prout(t){const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),f=ac.createBiquadFilter(),g=ac.createGain();o.type="sawtooth";o.frequency.setValueAtTime(100+Math.random()*25,t);o.frequency.linearRampToValueAtTime(62,t+.32);l.frequency.value=24+Math.random()*10;lg.gain.value=30;l.connect(lg);lg.connect(o.frequency);f.type="lowpass";f.frequency.value=380;f.Q.value=7;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.02);g.gain.setValueAtTime(.5,t+.22);g.gain.exponentialRampToValueAtTime(.001,t+.36);o.connect(f);f.connect(g);g.connect(ac.destination);o.start(t);l.start(t);o.stop(t+.4);l.stop(t+.4)}
-function puff(){const p=$("puff");p.classList.remove("go");void p.getBoundingClientRect();p.classList.add("go")}
-function farts(){clearTimeout(ft);const P=.76;if(ac&&mOn){const n=sT0+Math.ceil((ac.currentTime+.06-sT0)/P)*P;prout(n);const ms=Math.max(0,(n-ac.currentTime)*1000);ft=setTimeout(()=>{puff();farts()},ms+20)}else{puff();ft=setTimeout(farts,760)}}
+function prout(t,k=1){const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),f=ac.createBiquadFilter(),g=ac.createGain();o.type="sawtooth";o.frequency.setValueAtTime((100+Math.random()*25)*k,t);o.frequency.linearRampToValueAtTime(62*k,t+.32);l.frequency.value=24+Math.random()*10;lg.gain.value=30;l.connect(lg);lg.connect(o.frequency);f.type="lowpass";f.frequency.value=380;f.Q.value=7;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.02);g.gain.setValueAtTime(.5,t+.22);g.gain.exponentialRampToValueAtTime(.001,t+.36);o.connect(f);f.connect(g);g.connect(ac.destination);o.start(t);l.start(t);o.stop(t+.4);l.stop(t+.4)}
+const SPOT=[[40,190,1.6],[180,190,1],[320,190,1.35]];let fi=0;
+let flakes=[],raf=0;
+function snowInit(){const g=$("snow");g.innerHTML="";flakes=[];for(let i=0;i<80;i++){const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("r",(1+Math.random()*2.3).toFixed(1));c.setAttribute("fill","#fff");c.setAttribute("opacity",(.55+Math.random()*.45).toFixed(2));g.appendChild(c);const f={c,x:Math.random()*360,y:Math.random()*260,vx:0,vy:0,fall:.35+Math.random()*.55,ph:Math.random()*6};flakes.push(f);c.setAttribute("cx",f.x.toFixed(1));c.setAttribute("cy",f.y.toFixed(1))}}
+function snowTick(){flakes.forEach(f=>{f.ph+=.03;f.vx*=.95;f.vy*=.95;f.x+=f.vx+Math.sin(f.ph)*.3;f.y+=f.fall+f.vy;if(f.y>266||f.y<-60){f.y=-6;f.x=Math.random()*360;f.vx=f.vy=0}if(f.x<-12)f.x=372;if(f.x>372)f.x=-12;f.c.setAttribute("cx",f.x.toFixed(1));f.c.setAttribute("cy",f.y.toFixed(1))});raf=requestAnimationFrame(snowTick)}
+function blast(px,py){flakes.forEach(f=>{const dx=f.x-px,dy=f.y-py,d=Math.hypot(dx,dy)||1;if(d<140){const k=(140-d)/140*8;f.vx+=dx/d*k;f.vy+=dy/d*k}})}
+function puff(i=1){blast(SPOT[i][0],SPOT[i][1]-20);const p=$("puff"+i);p.classList.remove("go");void p.getBoundingClientRect();p.classList.add("go")}
+function farts(){clearTimeout(ft);const P=.76,i=fi;fi=(fi+1)%3;if(ac&&mOn){const n=sT0+Math.ceil((ac.currentTime+.06-sT0)/P)*P;prout(n,SPOT[i][2]);const ms=Math.max(0,(n-ac.currentTime)*1000);ft=setTimeout(()=>{puff(i);farts()},ms+20)}else{puff(i);ft=setTimeout(farts,760)}}
 function stopMusic(){clearTimeout(mt);clearTimeout(ft);if(ac){try{ac.close()}catch(e){}ac=null;nb=null}}
 document.addEventListener("click",e=>{if(e.target.closest('a[href="#secret"]'))ensureAC()},true);
 $("mute").addEventListener("click",()=>{mOn=!mOn;$("mute").textContent=mOn?"Couper la musique":"Remettre la musique";mOn?startMusic():stopMusic()});
-function stop(){stopMusic();tms.forEach(clearTimeout);tms=[];$("stage").classList.remove("turn","drop","said")}
-function play(){stop();startMusic();const st=$("stage"),q=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function stop(){stopMusic();cancelAnimationFrame(raf);fi=0;tms.forEach(clearTimeout);tms=[];$("stage").classList.remove("turn","drop","said")}
+function play(){stop();startMusic();snowInit();if(!matchMedia("(prefers-reduced-motion: reduce)").matches)raf=requestAnimationFrame(snowTick);const st=$("stage"),q=matchMedia("(prefers-reduced-motion: reduce)").matches;
  const at=(t,f)=>tms.push(setTimeout(f,q?0:t));
  at(2600,()=>st.classList.add("turn"));at(3700,()=>{st.classList.add("drop");farts()});at(4500,()=>st.classList.add("said"))}
 $("again").addEventListener("click",play);
