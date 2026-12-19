@@ -128,6 +128,9 @@ nav.tabs a[aria-current=page] svg{color:var(--gold)}
 .bk{transform:scaleX(0)}
 .turn .fr{transform:scaleX(0)}
 .turn .bk{transform:scaleX(1);transition-delay:.35s;transition-timing-function:ease-out}
+.puff{opacity:0;transform-origin:50% 0}
+.puff.go{animation:puff .7s ease-out}
+@keyframes puff{0%{opacity:.95;transform:translateY(0) scale(.3)}100%{opacity:0;transform:translateY(22px) scale(1.7)}}
 .spin{animation:spin .5s linear infinite;transform-origin:center}
 .spin.l{animation-direction:reverse;animation-duration:.7s}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -366,6 +369,7 @@ nav.tabs a[aria-current=page] svg{color:var(--gold)}
      <path d="M30 54 L22 30 L12 26 M22 30 L20 16 M50 54 L58 30 L68 26 M58 30 L60 16" stroke="#5a3418" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="18" cy="64" rx="7" ry="4" fill="#7a4a2a" transform="rotate(-25 18 64)"/><ellipse cx="62" cy="64" rx="7" ry="4" fill="#7a4a2a" transform="rotate(25 62 64)"/><ellipse cx="40" cy="74" rx="20" ry="22" fill="#7a4a2a"/>
     </g></g>
    </g>
+   <g class="puff" id="puff"><circle cx="180" cy="196" r="14" fill="#9ccc65"/><circle cx="166" cy="206" r="11" fill="#aed581"/><circle cx="195" cy="207" r="12" fill="#8bc34a"/><circle cx="180" cy="214" r="10" fill="#c5e1a5"/><text x="180" y="236" text-anchor="middle" font-size="16" font-weight="700" fill="#f2b632" font-family="Georgia,serif">prout !</text></g>
    <g transform="translate(80,0)">
    <g class="fr"><g class="twk">
     <g class="armw"><path d="M64 100 L34 70" stroke="#d7263d" stroke-width="13" stroke-linecap="round"/><circle cx="32" cy="66" r="8" fill="#fff"/></g>
@@ -545,22 +549,25 @@ function route(){
 }
 addEventListener("hashchange",route);
 let tms=[];
-let ac=null,mt=null,mOn=true;
+let ac=null,mt=null,mOn=true,sT0=0,ft=null;
 const NF={C:523.25,D:587.33,E:659.26,F:698.46,G:783.99};
 const MEL="E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4".split(" ").map(x=>[x[0],parseFloat(x.slice(1))]);
 function ensureAC(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){ac=null}}
 function tone(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05)}
 let nb=null;
 function jingle(t){if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.25,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}const b=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();b.buffer=nb;h.type="highpass";h.frequency.value=6500;g.gain.value=.35;b.connect(h);h.connect(g);g.connect(ac.destination);b.start(t)}
-function song(){if(!ac||!mOn)return;const t0=ac.currentTime+.06,e=.19;let k=0;MEL.forEach(([n,d])=>{const t=t0+k*e;tone(NF[n],t,Math.max(d*e*.95,.12),"triangle",.28);tone(NF[n]*2,t,.14,"sine",.06);k+=d});for(let b=0;b<k;b+=2){tone(b%4<2?130.81:196,t0+b*e,e*1.7,"sine",.2);jingle(t0+b*e+e)}mt=setTimeout(song,k*e*1000)}
+function song(){if(!ac||!mOn)return;const t0=ac.currentTime+.06,e=.19;sT0=t0;let k=0;MEL.forEach(([n,d])=>{const t=t0+k*e;tone(NF[n],t,Math.max(d*e*.95,.12),"triangle",.28);tone(NF[n]*2,t,.14,"sine",.06);k+=d});for(let b=0;b<k;b+=2){tone(b%4<2?130.81:196,t0+b*e,e*1.7,"sine",.2);jingle(t0+b*e+e)}mt=setTimeout(song,k*e*1000)}
 function startMusic(){ensureAC();if(!ac||!mOn)return;clearTimeout(mt);song()}
-function stopMusic(){clearTimeout(mt);if(ac){try{ac.close()}catch(e){}ac=null;nb=null}}
+function prout(t){const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),f=ac.createBiquadFilter(),g=ac.createGain();o.type="sawtooth";o.frequency.setValueAtTime(100+Math.random()*25,t);o.frequency.linearRampToValueAtTime(62,t+.32);l.frequency.value=24+Math.random()*10;lg.gain.value=30;l.connect(lg);lg.connect(o.frequency);f.type="lowpass";f.frequency.value=380;f.Q.value=7;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.02);g.gain.setValueAtTime(.5,t+.22);g.gain.exponentialRampToValueAtTime(.001,t+.36);o.connect(f);f.connect(g);g.connect(ac.destination);o.start(t);l.start(t);o.stop(t+.4);l.stop(t+.4)}
+function puff(){const p=$("puff");p.classList.remove("go");void p.getBoundingClientRect();p.classList.add("go")}
+function farts(){clearTimeout(ft);const P=.76;if(ac&&mOn){const n=sT0+Math.ceil((ac.currentTime+.06-sT0)/P)*P;prout(n);const ms=Math.max(0,(n-ac.currentTime)*1000);ft=setTimeout(()=>{puff();farts()},ms+20)}else{puff();ft=setTimeout(farts,760)}}
+function stopMusic(){clearTimeout(mt);clearTimeout(ft);if(ac){try{ac.close()}catch(e){}ac=null;nb=null}}
 document.addEventListener("click",e=>{if(e.target.closest('a[href="#secret"]'))ensureAC()},true);
 $("mute").addEventListener("click",()=>{mOn=!mOn;$("mute").textContent=mOn?"Couper la musique":"Remettre la musique";mOn?startMusic():stopMusic()});
 function stop(){stopMusic();tms.forEach(clearTimeout);tms=[];$("stage").classList.remove("turn","drop","said")}
 function play(){stop();startMusic();const st=$("stage"),q=matchMedia("(prefers-reduced-motion: reduce)").matches;
  const at=(t,f)=>tms.push(setTimeout(f,q?0:t));
- at(2600,()=>st.classList.add("turn"));at(3700,()=>st.classList.add("drop"));at(4500,()=>st.classList.add("said"))}
+ at(2600,()=>st.classList.add("turn"));at(3700,()=>{st.classList.add("drop");farts()});at(4500,()=>st.classList.add("said"))}
 $("again").addEventListener("click",play);
 
 const actions=`${ext(L.waze,"wz","car","Waze","Jusqu'au gîte")}${ext(L.gmaps,"gm","pin","Google Maps","Jusqu'au gîte")}${ext(L.wa,"wa","wa","WhatsApp",WA_GROUP?"Groupe Noël 2026":"Ouvrir WhatsApp")}${ext(L.meteo,"mt","sun","Météo","Cornus et le Larzac")}`;
