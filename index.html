@@ -107,8 +107,12 @@ li.done .tx b{text-decoration:line-through;color:var(--mut)}
 .place .hd b{font-weight:600}
 .km{flex:none;font:600 15px Inter,sans-serif;color:var(--red)}
 .place .mt{color:var(--mut);font-size:14px}
-.place .go{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.place .go a{font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 12px;min-height:40px;display:inline-flex;align-items:center}
+.place .go{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.place .go a{font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;line-height:1.15}
+.place .go a svg{flex:none;width:20px;height:20px}
+.place .go a.gm{background:#fff;color:#1a3d2f}.place .go a.wz{background:#33ccff;color:#06283a;border-color:#33ccff}.place .go a.ap{background:#1c1c1e;color:#fff;border-color:#1c1c1e}
+.place .go a.src2{grid-column:1/-1;min-height:40px;background:none;color:var(--mut);font-weight:500}
+@media(max-width:360px){.place .go{grid-template-columns:1fr}}
 .qr{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;align-items:center}
 .qr img{width:100%;height:auto;background:#fff;border-radius:12px;padding:8px}
 .url{font-size:14px;word-break:break-all;color:var(--mut)}
@@ -527,11 +531,11 @@ const TELS=[["Urgences","15 Samu · 18 pompiers · 17 police · 112"],["Gîtes d
 const MENU=[
  ["Mer. 23 soir","Soupe de légumes bio (Lise), sanglier (Michaël), plateau de fromages (Isa), compote (David)"],
  ["Jeu. 24 midi","Sanglier, haricots verts, pâtes, clémentines et yaourts (Michaël), jambon à l'os (Isa)"],
- ["Jeu. 24 soir","Toasts : tapenade et saumon (Lise), foie gras (Lise et Isa), œufs de lompe (Isa), terrine corse (Michaël). Crudités et biscuits apéro (Lise), huîtres (David). Raclette et morbier (Isa), charcuterie (Michaël, Lise), pommes de terre (David), salade (Lise). Bûches café (Lise, Francette) et chocolat (Michaël), salade de fruits et dents de loup (Isa), sablés (Lise), frappes (Michaël)"],
- ["Ven. 25 midi","2 chapons et purée de pommes de terre (David), châtaignes (Alice et Lucas), purée de céleri (Michaël), gâteau d'anniversaire (Lise), salade de fruits (Isa), clémentines (Michaël)"],
- ["Ven. 25 soir","Les restes, soupe à l'oignon et plateau de fromages (Isa), fromage local"],
- ["Sam. 26 midi","Casse-croûte libre pour partir en balade, avec des spécialités locales"],
- ["Sam. 26 soir","Boitchu et lard (Isa), lentilles blondes et carottes (Lise), fromages (Isa), clémentines et yaourts (Michaël)"],
+ ["Jeu. 24 soir","Toasts : tapenade et saumon (Lise), foie gras (Lise et Isa), œufs de lompe (Isa), terrine corse (Michaël), magrets séchés (Francette). Crudités et biscuits apéro (Lise), huîtres (David). Raclette et morbier (Isa), charcuterie (Michaël, Lise), pommes de terre (David), salade (Lise). Bûches café (Lise, Francette) et chocolat (Michaël), salade de fruits et dents de loup (Isa), sablés (Lise), frappes (Michaël)"],
+ ["Ven. 25 midi","2 chapons et purée de pommes de terre (David), châtaignes (Alice et Lucas), purée de céleri (Michaël), gâteau d'anniversaire (Lise), salade de fruits (Isa), clémentines (Michaël), magrets séchés (Francette)"],
+ ["Ven. 25 soir","Les restes, soupe à l'oignon et plateau de fromages (Isa), fromage local, magrets séchés (Francette)"],
+ ["Sam. 26 midi","Casse-croûte libre pour partir en balade, avec des spécialités locales, magrets séchés (Francette)"],
+ ["Sam. 26 soir","Boitchu et lard (Isa), lentilles blondes et carottes (Lise), fromages (Isa), clémentines et yaourts (Michaël), magrets séchés (Francette)"],
  ["Petit-déj","Café et filtres (Lise), miel (Carla), confitures (Isa), le reste selon chacun"],
  ["Dim. 27","Départ avant 10 h"]
 ];
@@ -690,7 +694,7 @@ function renderPlaces(){
   ${p.horaires?`<div class="mt">${esc(p.horaires)}</div>`:""}
   ${p.adresse?`<div class="mt">${esc(p.adresse)}</div>`:""}
   ${p.tel?`<div class="mt">Tél. ${esc(p.tel)}</div>`:""}
-  <div class="go"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${p.lat},${p.lon}" target="_blank" rel="noopener">Google Maps</a><a href="https://www.waze.com/ul?ll=${p.lat}%2C${p.lon}&amp;navigate=yes" target="_blank" rel="noopener">Waze</a>${/^https:\/\//.test(p.url||"")?`<a href="${esc(p.url)}" target="_blank" rel="noopener">Source</a>`:""}</div></li>`}).join(""):`<li>Aucune adresse dans cette catégorie.</li>`;
+  <div class="go"><a class="gm" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p.lat},${p.lon}" target="_blank" rel="noopener" aria-label="Itinéraire Google Maps vers ${esc(p.nom)}">${IC.pin}Google Maps</a><a class="wz" href="https://www.waze.com/ul?ll=${p.lat}%2C${p.lon}&amp;navigate=yes" target="_blank" rel="noopener" aria-label="Itinéraire Waze vers ${esc(p.nom)}">${IC.car}Waze</a><a class="ap" href="https://maps.apple.com/?daddr=${p.lat},${p.lon}&amp;dirflg=d&amp;q=${q}" target="_blank" rel="noopener" aria-label="Itinéraire Plans vers ${esc(p.nom)}">${IC.compass}Plans</a>${/^https:\/\//.test(p.url||"")?`<a class="src2" href="${esc(p.url)}" target="_blank" rel="noopener">${IC.web}Site / source</a>`:""}</div></li>`}).join(""):`<li>Aucune adresse dans cette catégorie.</li>`;
 }
 
 addEventListener("claude:export",e=>{
